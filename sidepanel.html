@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>集锦</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="sidebar">
+    <!-- ===== 标题栏（两视图共享，内容随视图切换） ===== -->
+    <header class="sidebar-header">
+      <!-- 视图A：集锦列表标题 -->
+      <div class="header-title view-a-header">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M7 6.5V5.8C7 4.25 8.25 3 9.8 3h7.4C18.75 3 20 4.25 20 5.8v8.4c0 1.55-1.25 2.8-2.8 2.8h-.7"/>
+          <path d="M4 8.8C4 7.25 5.25 6 6.8 6h7.4C15.75 6 17 7.25 17 8.8v9.9c0 .95-1.08 1.5-1.86.94L10.5 16.35 5.86 19.64C5.08 20.2 4 19.65 4 18.7V8.8Z"/>
+        </svg>
+        <h1>集锦</h1>
+      </div>
+      <!-- 视图B：返回按钮 + 集锦名称 -->
+      <div class="header-title view-b-header" style="display: none;">
+        <button class="btn-back" id="btn-back" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <span class="collection-title-icon" id="current-collection-icon"></span>
+        <h1 id="current-collection-name">集锦名称</h1>
+        <button class="btn-icon btn-current-collection-menu" id="btn-current-collection-menu" title="更多">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1"/>
+            <circle cx="12" cy="12" r="1"/>
+            <circle cx="12" cy="19" r="1"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 右侧按钮组 -->
+      <div class="header-actions">
+        <!-- 导入按钮 -->
+        <button class="btn-icon" id="btn-import" title="导入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <!-- 登录按钮 -->
+        <button class="btn-icon" id="btn-login" title="登录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+        <!-- 新建集锦按钮 -->
+        <button class="btn-add-collection" id="btn-add-collection" title="创建集锦">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== 导入下拉菜单 ===== -->
+    <div class="dropdown-menu" id="import-menu">
+      <div class="menu-item" data-action="import-edge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>从 Bing Saves 导入</span>
+      </div>
+      <div class="menu-item" data-action="import-edge-db">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+          <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+        </svg>
+        <span>通过本地数据库导入</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" data-action="import-json">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <path d="M8 13h8M8 17h8"/>
+        </svg>
+        <span>从 JSON 文件导入</span>
+      </div>
+      <div class="menu-item" data-action="import-csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <path d="M8 13h8M8 17h8"/>
+        </svg>
+        <span>从 CSV 文件导入</span>
+      </div>
+      <div class="menu-item" data-action="import-md">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <path d="M8 13h8M8 17h6"/>
+        </svg>
+        <span>从 Markdown 文件导入</span>
+      </div>
+      <div class="menu-item" data-action="import-html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>从 HTML 文件导入</span>
+      </div>
+      <div class="menu-item" data-action="import-bookmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>从收藏夹导入</span>
+      </div>
+    </div>
+
+    <!-- ===== 账户下拉菜单（已登录时显示） ===== -->
+    <div class="account-menu" id="account-menu">
+      <div class="account-header">
+        <div class="account-name">用户名</div>
+        <div class="account-uid">UID: 000000</div>
+      </div>
+      <div class="menu-item" data-action="sync">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+        <span>已同步</span>
+      </div>
+      <div class="menu-item" data-action="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>设置</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" data-action="logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>登出</span>
+      </div>
+    </div>
+
+    <!-- ===== 集锦级右键菜单 ===== -->
+    <div class="dropdown-menu" id="collection-context-menu">
+      <div class="menu-item" data-action="rename">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span>重命名</span>
+      </div>
+      <div class="menu-item" data-action="open-all">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M3 5h8v8H3z"/>
+          <path d="M13 11h8v8h-8z"/>
+          <path d="M14 5h7v4"/>
+          <path d="M3 16h7v3"/>
+        </svg>
+        <span>打开全部</span>
+      </div>
+      <div class="menu-item" data-action="export-collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>导出集锦</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" data-action="delete-collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <span>删除集锦</span>
+      </div>
+    </div>
+
+    <!-- ===== 条目级右键菜单 ===== -->
+    <div class="dropdown-menu" id="item-context-menu">
+      <div class="menu-item" data-action="open-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        <span>打开链接</span>
+      </div>
+      <div class="menu-item" data-action="edit-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span>编辑</span>
+      </div>
+      <div class="menu-item" data-action="copy-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span>复制链接</span>
+      </div>
+      <div class="menu-item" data-action="open-source">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M3 12h18"/>
+          <path d="M12 3l9 9-9 9"/>
+        </svg>
+        <span>打开来源网页</span>
+      </div>
+      <div class="menu-item" data-action="move-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>移动到</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" data-action="delete-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <span>删除</span>
+      </div>
+    </div>
+
+    <!-- ===== 登录面板 ===== -->
+    <div class="login-panel" id="login-panel">
+      <div class="login-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <h2 class="login-title">登录云集锦</h2>
+      <p class="login-subtitle">登录后同步集锦到云端</p>
+      <button class="btn-wechat-login" id="btn-wechat-login">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+          <path d="M9.5 4C5.36 4 2 6.69 2 10c0 1.89 1.08 3.56 2.78 4.66L4 17l2.5-1.3c.7.2 1.5.3 2.3.3l.5-.02c-.2-.6-.3-1.2-.3-1.8 0-3.3 3.13-5.98 7-5.98l.5.02C15.5 5.6 12.8 4 9.5 4z"/>
+          <path d="M22 14.2c0-2.6-2.5-4.7-5.5-4.7s-5.5 2.1-5.5 4.7 2.5 4.7 5.5 4.7c.6 0 1.2-.1 1.8-.2L20 20l-.4-1.5c1.5-.9 2.4-2.4 2.4-4.3z"/>
+        </svg>
+        <span>微信一键登录</span>
+      </button>
+      <div class="login-divider"><span>或</span></div>
+      <input type="text" class="login-input" id="login-username" placeholder="用户名" maxlength="20">
+      <input type="password" class="login-input" id="login-password" placeholder="密码" maxlength="32">
+      <select class="login-input" id="login-tier" title="本地模拟会员权限">
+        <option value="free">免费会员 free</option>
+        <option value="pro">专业会员 pro</option>
+        <option value="team">团队会员 team</option>
+      </select>
+      <button class="btn-login-submit" id="btn-login-submit">登录</button>
+      <a href="#" class="login-link" id="link-register">还没有账号？立即注册</a>
+      <a href="#" class="login-link login-link-secondary" id="link-skip">跳过，稍后登录</a>
+    </div>
+
+    <!-- ===== 设置面板 ===== -->
+    <div class="settings-panel" id="settings-panel">
+      <div class="settings-header">
+        <button class="btn-back" id="btn-settings-back" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h2>设置</h2>
+      </div>
+
+      <div class="settings-section">
+        <h3>账户</h3>
+        <label class="settings-field">
+          <span>常用昵称</span>
+          <input type="text" id="settings-nickname" maxlength="20" placeholder="输入昵称">
+        </label>
+        <label class="settings-field">
+          <span>会员权限</span>
+          <select id="settings-tier">
+            <option value="free">免费会员 free</option>
+            <option value="pro">专业会员 pro</option>
+            <option value="team">团队会员 team</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h3>保存与同步</h3>
+        <label class="settings-field">
+          <span>默认保存集锦</span>
+          <select id="settings-default-collection"></select>
+        </label>
+        <label class="settings-check">
+          <input type="checkbox" id="settings-auto-sync">
+          <span>自动同步（当前仅保存偏好，不调用 API）</span>
+        </label>
+        <label class="settings-field">
+          <span>同步间隔</span>
+          <select id="settings-sync-interval">
+            <option value="5">5 分钟</option>
+            <option value="15">15 分钟</option>
+            <option value="30">30 分钟</option>
+            <option value="60">60 分钟</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h3>广告与界面</h3>
+        <label class="settings-field">
+          <span>广告 API 地址</span>
+          <input type="url" id="settings-ad-api" placeholder="https://api.example.com">
+        </label>
+        <label class="settings-field">
+          <span>界面语言</span>
+          <select id="settings-language">
+            <option value="auto">自动</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>主题</span>
+          <select id="settings-theme">
+            <option value="light">浅色</option>
+            <option value="dark">深色（规划）</option>
+            <option value="system">跟随系统（规划）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h3>长期备份</h3>
+        <p class="settings-help">免费用户也可以把本地集锦长期保存为 JSON 文件，避免浏览器数据被清理或卸载扩展后丢失。</p>
+        <div class="settings-backup-actions">
+          <button class="btn-confirm" id="btn-export-backup">导出完整备份 JSON</button>
+          <button class="btn-cancel" id="btn-import-backup">从备份恢复</button>
+        </div>
+        <p class="settings-help settings-warning">恢复备份会覆盖当前本地集锦、条目和设置，请先确认已保存当前数据。</p>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-cancel" id="btn-settings-cancel">取消</button>
+        <button class="btn-confirm" id="btn-settings-save">保存</button>
+      </div>
+    </div>
+
+    <!-- ===== 视图A：集锦列表 ===== -->
+    <div class="view-collection-list" id="view-collection-list">
+      <ul class="collections-list" id="collections-list">
+        <!-- 集锦项由 JS 动态生成 -->
+      </ul>
+      <!-- 空状态 -->
+      <div class="empty-state" id="empty-collections" style="display: none;">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="50" cy="50" r="40"/>
+          <path d="M50 30v40M30 50h40"/>
+        </svg>
+        <p>暂无集锦</p>
+        <p class="empty-hint">点击右上角 + 创建第一个集锦</p>
+      </div>
+    </div>
+
+    <!-- ===== 视图B：集锦内容 ===== -->
+    <div class="view-collection-detail" id="view-collection-detail" style="display: none;">
+      <!-- 添加操作栏 -->
+      <div class="detail-action-bar">
+        <button class="detail-action-btn" id="add-page-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>添加当前页面</span>
+        </button>
+        <button class="detail-action-btn" id="add-note-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M4 4h16v14H7l-3 3V4z"/>
+            <path d="M8 8h8M8 12h6"/>
+          </svg>
+          <span>添加备注</span>
+        </button>
+      </div>
+      <!-- 内容卡片容器 -->
+      <div class="items-container" id="items-container">
+        <!-- 卡片由 JS 动态生成 -->
+      </div>
+      <!-- 空状态 -->
+      <div class="empty-state" id="empty-items" style="display: none;">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="50" cy="50" r="40"/>
+          <path d="M50 30v40M30 50h40"/>
+        </svg>
+        <p>暂无内容</p>
+        <p class="empty-hint">点击上方按钮添加当前页面</p>
+      </div>
+    </div>
+
+    <!-- ===== 广告位（两视图共享） ===== -->
+    <footer class="sidebar-footer">
+      <div class="ad-card" id="ad-slot">
+        <a class="ad-link-ad" href="http://www.czinv.com" target="_blank" title="艾诺威嵌入式开发">
+          <img class="ad-logo" src="assets/ad-logo.png" alt="艾诺威">
+          <div class="ad-info">
+            <div class="ad-company">艾诺威嵌入式开发</div>
+            <div class="ad-desc">www.czinv.com</div>
+          </div>
+        </a>
+        <a class="ad-wechat-btn" href="https://work.weixin.qq.com/kfid/kfc0ee0801c477ffb23" target="_blank" title="微信咨询">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#07c160">
+            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05a6.21 6.21 0 0 1-.251-1.768c0-3.665 3.373-6.636 7.533-6.636.258 0 .509.022.762.042C16.708 4.558 13.07 2.188 8.691 2.188zm-2.87 4.401a.964.964 0 1 1 0 1.928.964.964 0 0 1 0-1.928zm5.742 0a.964.964 0 1 1 0 1.928.964.964 0 0 1 0-1.928z"/>
+            <path d="M23.955 14.27c0-3.237-3.175-5.864-7.092-5.864-3.916 0-7.092 2.627-7.092 5.864s3.176 5.864 7.092 5.864c.856 0 1.677-.12 2.443-.337a.706.706 0 0 1 .582.08l1.39.814a.264.264 0 0 0 .134.044.237.237 0 0 0 .233-.237c0-.058-.023-.116-.039-.172l-.283-1.074a.476.476 0 0 1 .172-.535c1.494-1.097 2.46-2.757 2.46-4.447zm-9.552-1.037a.746.746 0 1 1 0-1.492.746.746 0 0 1 0 1.492zm4.92 0a.746.746 0 1 1 0-1.492.746.746 0 0 1 0 1.492z"/>
+          </svg>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== 弹窗 ===== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h3 id="modal-title">创建集锦</h3>
+      <input type="text" id="collection-name-input" placeholder="输入集锦名称" maxlength="50">
+      <div class="modal-actions">
+        <button class="btn-cancel" id="btn-cancel">取消</button>
+        <button class="btn-confirm" id="btn-confirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
